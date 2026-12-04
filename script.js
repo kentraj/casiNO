@@ -1,6 +1,10 @@
 /* Shared wallet, persistence, sound, and site features for the game scripts. */
 (function () {
   const $ = function (id) { return document.getElementById(id); };
+  const setTextIfPresent = function (id, value) {
+    let element = $(id);
+    if (element) element.textContent = value;
+  };
   const KEY = "mangoCasino.v1";
   const START_CREDITS = 500;
   const MIN_BET = 5;
@@ -241,10 +245,10 @@
       refillNextAt: refillNextAt,
       rounds: rounds
     }));
-      $("saveStatus").textContent = "";
+      setTextIfPresent("saveStatus", "");
       return true;
     } catch (e) {
-      $("saveStatus").textContent = "Could not save progress. Keep this tab open to protect your current round.";
+      setTextIfPresent("saveStatus", "Could not save progress. Keep this tab open to protect your current round.");
       console.error("Could not save casino progress.", e);
       return false;
     }
@@ -270,7 +274,7 @@
       if (isRecord(saved) && isCount(saved.credits)) applySavedState(saved);
       return true;
     } catch (e) {
-      $("saveStatus").textContent = "Could not sync saved casino data. Check browser storage and try again.";
+      setTextIfPresent("saveStatus", "Could not sync saved casino data. Check browser storage and try again.");
       console.error("Could not sync saved casino data.", e);
       return false;
     }
@@ -283,7 +287,7 @@
     if (outcome === "win") wallet.wins++;
     if (outcome === "loss" && lossAmount > wallet.biggestLoss) wallet.biggestLoss = lossAmount;
     if (wallet.games % 20 === 0) {
-      $("breakReminder").textContent = "Take a break: you have played " + wallet.games + " rounds. Free play only - keep it fun.";
+      setTextIfPresent("breakReminder", "Take a break: you have played " + wallet.games + " rounds. Free play only - keep it fun.");
     }
     persist();
   }
@@ -338,9 +342,9 @@
     button.hidden = wallet.credits >= MIN_BET;
     if (button.hidden) {
       button.disabled = false;
-      button.textContent = "Refill +500";
+      button.textContent = "Recharge +500";
       button.title = "";
-      button.setAttribute("aria-label", "Refill 500 credits");
+      button.setAttribute("aria-label", "Recharge 500 credits");
       return;
     }
 
@@ -349,20 +353,20 @@
     button.disabled = hasBets || remaining > 0;
     if (hasBets) {
       button.textContent = "Finish game first";
-      button.title = playLockMessage() || "Finish the running game or clear its pending stake before refilling.";
+      button.title = playLockMessage() || "Finish the running game or clear its pending stake before recharging.";
     } else if (remaining > 0) {
       let wait = formatRefillWait(remaining);
-      button.textContent = "Refill in " + wait;
-      button.title = "Your next refill is available in " + wait + ".";
+      button.textContent = "Recharge in " + wait;
+      button.title = "Your next recharge is available in " + wait + ".";
       refillTimer = setTimeout(function () {
         refillTimer = null;
         renderRefill();
       }, Math.min(1000, remaining));
     } else {
-      button.textContent = "Refill +500";
+      button.textContent = "Recharge +500";
       button.title = "Available once every minute when credits are below " + MIN_BET + ".";
     }
-    button.setAttribute("aria-label", button.disabled ? button.title : "Refill 500 credits");
+    button.setAttribute("aria-label", button.disabled ? button.title : "Recharge 500 credits");
   }
   function refillCredits() {
     if (!syncBeforePlay() || wallet.credits >= MIN_BET || hasRefillBlockingStake() || refillNextAt > Date.now()) {
@@ -373,7 +377,7 @@
     try {
       saved = JSON.parse(localStorage.getItem(KEY) || "null");
     } catch (e) {
-      $("saveStatus").textContent = "Could not verify the refill cooldown. Check browser storage and try again.";
+      setTextIfPresent("saveStatus", "Could not verify the recharge cooldown. Check browser storage and try again.");
       console.error("Could not verify the refill cooldown.", e);
       return;
     }
@@ -392,7 +396,7 @@
   }
   function updateSettingToggles(setting, pressed, label, title) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-setting-toggle="' + setting + '"]'), function (button) {
-      button.setAttribute("aria-pressed", pressed ? "true" : "false");
+      button.setAttribute("aria-checked", pressed ? "true" : "false");
       button.setAttribute("aria-label", label);
       button.title = title;
       let text = button.querySelector("[data-setting-label]");
@@ -401,12 +405,12 @@
   }
   function refreshAll() {
     $("credits").textContent = wallet.credits.toLocaleString();
-    $("best").textContent = wallet.best.toLocaleString();
-    $("gamesPlayed").textContent = wallet.games.toLocaleString();
-    $("winRate").textContent = (wallet.games ? Math.round(wallet.wins / wallet.games * 100) : 0) + "%";
-    $("biggestLoss").textContent = wallet.biggestLoss.toLocaleString();
+    setTextIfPresent("best", wallet.best.toLocaleString());
+    setTextIfPresent("gamesPlayed", wallet.games.toLocaleString());
+    setTextIfPresent("winRate", (wallet.games ? Math.round(wallet.wins / wallet.games * 100) : 0) + "%");
+    setTextIfPresent("biggestLoss", wallet.biggestLoss.toLocaleString());
     renderRefill();
-    document.title = "Mango Casino - " + wallet.credits.toLocaleString() + " credits";
+    document.title = "casiNO - " + wallet.credits.toLocaleString() + " credits";
     updateSettingToggles("sound", soundEnabled, soundEnabled ? "Sound: On" : "Sound: Off",
       soundEnabled ? "Turn sound off" : "Turn sound on");
     modules.forEach(function (m) { m.render(); });
@@ -437,7 +441,7 @@
       gameHistories = { blackjack: [], roulette: [], bingo: [] };
       rounds = {};
       modules.forEach(function (module) { if (module.resetRound) module.resetRound(); });
-      $("breakReminder").textContent = "";
+      setTextIfPresent("breakReminder", "");
       persist();
       refreshAll();
     });
@@ -599,7 +603,7 @@
         o.el.setAttribute("aria-pressed", o.v === getBet() ? "true" : "false");
         let lockMessage = playLockMessage();
         let reason = lockMessage || (isLocked() ? "Bet changes are unavailable during a round." :
-          !canStake(o.v) ? "Not enough credits. Requires " + o.v.toLocaleString() + " credits." : "");
+          !canStake(o.v) ? "Not enough credits" : "");
         o.el.disabled = !!reason;
         o.el.title = reason;
         o.el.setAttribute("aria-label", o.v.toLocaleString() + " credits" + (reason ? " (" + reason + ")" : ""));
@@ -685,7 +689,7 @@
     let label = isLight ? "Theme: Light" : "Theme: Dark";
     let title = isLight ? "Switch to dark theme" : "Switch to light theme";
     Array.prototype.forEach.call(document.querySelectorAll('[data-setting-toggle="theme"]'), function (button) {
-      button.setAttribute("aria-pressed", isLight ? "true" : "false");
+      button.setAttribute("aria-checked", isLight ? "true" : "false");
       button.setAttribute("aria-label", label);
       button.title = title;
       let text = button.querySelector("[data-setting-label]");
@@ -704,6 +708,58 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-setting-toggle="theme"]'), function (button) {
     button.addEventListener("click", function () { applyTheme(theme === "dark" ? "light" : "dark", true); });
   });
+
+  const settingsButton = $("settingsButton");
+  const settingsMenu = $("settingsMenu");
+  function settingsItems() {
+    return Array.prototype.slice.call(settingsMenu.querySelectorAll('[role^="menuitem"]')).filter(function (item) {
+      return !item.disabled && !item.hidden;
+    });
+  }
+  function closeSettingsMenu(restoreFocus) {
+    settingsMenu.hidden = true;
+    settingsButton.setAttribute("aria-expanded", "false");
+    if (restoreFocus) settingsButton.focus();
+  }
+  function openSettingsMenu(focusLast) {
+    settingsMenu.hidden = false;
+    settingsButton.setAttribute("aria-expanded", "true");
+    let items = settingsItems();
+    if (items.length) items[focusLast ? items.length - 1 : 0].focus();
+  }
+  settingsButton.addEventListener("click", function () {
+    if (settingsMenu.hidden) {
+      settingsMenu.hidden = false;
+      settingsButton.setAttribute("aria-expanded", "true");
+    } else closeSettingsMenu(false);
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (!event.target.closest(".header-settings")) closeSettingsMenu(false);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (settingsMenu.hidden) {
+      if (event.target === settingsButton && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        openSettingsMenu(event.key === "ArrowUp");
+      }
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSettingsMenu(true);
+      return;
+    }
+    let items = settingsItems(), index = items.indexOf(document.activeElement);
+    if (!items.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      items[event.key === "Home" ? 0 : items.length - 1].focus();
+    }
+  });
+  $("resetStats").addEventListener("click", function () { closeSettingsMenu(false); });
 
   /* Dismissable first-play tips stay hidden on later visits. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-dismiss-tip]"), function (button) {
@@ -780,7 +836,9 @@
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
     t.addEventListener("click", function () {
       let game = t.getAttribute("data-g");
-      if (showGame(game) && game === "roulette" && window.innerWidth > 940) {
+      let gamesLink = menu.querySelector('a[href="#games"]');
+      links.forEach(function (link) { link.classList.toggle("active", link === gamesLink); });
+      if (showGame(game) && game === "roulette") {
         let behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
         $("p-roulette").scrollIntoView({ behavior: behavior, block: "start" });
       }
@@ -851,61 +909,13 @@
     });
   }
 
-  /* Contact form check and local-only demo inbox */
+  /* Contact form check */
   let form = $("contactForm");
-  const INBOX_KEY = "mangoCasino.inbox.v1";
-  let inboxMessages = [];
-  let inboxReady = true;
-  function isRecord(value) { return !!value && typeof value === "object" && !Array.isArray(value); }
   const fields = [
     { id: "cName", err: "err-name", test: function (v) { return v.trim().length >= 2 ? "" : "Please enter your name."; } },
     { id: "cEmail", err: "err-email", test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : "Please enter a valid email address."; } },
     { id: "cMsg", err: "err-msg", test: function (v) { return v.trim().length >= 10 ? "" : "Your message needs at least 10 characters."; } }
   ];
-  function isInboxMessage(item) {
-    return isRecord(item) && typeof item.name === "string" && typeof item.email === "string" &&
-      typeof item.message === "string" && typeof item.createdAt === "string" &&
-      !isNaN(Date.parse(item.createdAt));
-  }
-  function renderInbox() {
-    let list = $("demoInbox"), status = $("inboxStatus");
-    list.innerHTML = "";
-    $("clearInbox").disabled = !inboxReady || !inboxMessages.length;
-    if (!inboxReady) {
-      status.textContent = "The local inbox could not be read. Check browser storage before submitting a message.";
-      return;
-    }
-    if (!inboxMessages.length) {
-      status.textContent = "No messages in this browser.";
-      return;
-    }
-    status.textContent = inboxMessages.length + " message" + (inboxMessages.length === 1 ? "" : "s") + " saved in this browser.";
-    inboxMessages.forEach(function (item) {
-      let row = document.createElement("li"), article = document.createElement("article");
-      let name = document.createElement("h4"), email = document.createElement("p");
-      let message = document.createElement("p"), date = document.createElement("time");
-      name.textContent = item.name;
-      email.textContent = item.email;
-      message.textContent = item.message;
-      date.dateTime = item.createdAt;
-      date.textContent = new Date(item.createdAt).toLocaleString();
-      article.appendChild(name); article.appendChild(email); article.appendChild(message); article.appendChild(date);
-      row.appendChild(article); list.appendChild(row);
-    });
-  }
-  function readInbox() {
-    try {
-      let raw = localStorage.getItem(INBOX_KEY);
-      if (!raw) return [];
-      let savedInbox = JSON.parse(raw);
-      if (!Array.isArray(savedInbox)) throw new Error("Stored inbox is not a list.");
-      return savedInbox.filter(isInboxMessage).slice(0, 20);
-    } catch (e) {
-      inboxReady = false;
-      console.error("Could not read the local demo inbox.", e);
-      return [];
-    }
-  }
   function check(f) {
     let el = $(f.id), msg = f.test(el.value);
     $(f.err).textContent = msg;
@@ -915,61 +925,15 @@
   fields.forEach(function (f) {
     $(f.id).addEventListener("input", function () { if ($(f.err).textContent) check(f); });
   });
-  inboxMessages = readInbox();
-  renderInbox();
-  window.addEventListener("storage", function (event) {
-    if (event.key !== INBOX_KEY) return;
-    try {
-      let savedInbox = event.newValue ? JSON.parse(event.newValue) : [];
-      if (!Array.isArray(savedInbox)) throw new Error("Stored inbox is not a list.");
-      inboxMessages = savedInbox.filter(isInboxMessage).slice(0, 20);
-      inboxReady = true;
-      renderInbox();
-    } catch (e) {
-      inboxReady = false;
-      console.error("Could not sync the local demo inbox.", e);
-      renderInbox();
-    }
-  });
-  $("clearInbox").addEventListener("click", function () {
-    if (!inboxReady || !inboxMessages.length) return;
-    try {
-      localStorage.setItem(INBOX_KEY, "[]");
-      inboxMessages = [];
-      renderInbox();
-      $("formOk").textContent = "The local demo inbox was cleared.";
-    } catch (e) {
-      console.error("Could not clear the local demo inbox.", e);
-      $("formOk").textContent = "The local demo inbox could not be cleared. Check browser storage and try again.";
-    }
-  });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     $("formOk").textContent = "";
     let results = fields.map(check);
     let firstBad = results.indexOf(false);
     if (firstBad >= 0) { $(fields[firstBad].id).focus(); return; }
-    if (!inboxReady) {
-      $("formOk").textContent = "Your message was not saved because the local demo inbox could not be read.";
-      return;
-    }
     let name = $("cName").value.trim();
-    let nextMessages = [{
-      name: name,
-      email: $("cEmail").value.trim(),
-      message: $("cMsg").value.trim(),
-      createdAt: new Date().toISOString()
-    }].concat(inboxMessages).slice(0, 20);
-    try {
-      localStorage.setItem(INBOX_KEY, JSON.stringify(nextMessages));
-      inboxMessages = nextMessages;
-      renderInbox();
-      form.reset();
-      $("formOk").textContent = "Thanks, " + name + "! Your message was saved to this browser and not sent anywhere.";
-    } catch (e) {
-      console.error("Could not save the local demo message.", e);
-      $("formOk").textContent = "Your message could not be saved to this browser. Check storage and try again.";
-    }
+    form.reset();
+    $("formOk").textContent = "Thanks, " + name + ". This demo form is not connected to an email service.";
   });
 
   $("year").textContent = new Date().getFullYear();

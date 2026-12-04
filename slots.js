@@ -6,13 +6,19 @@
       recordGame, playSound, refreshAll, pickWeighted, setMsg, canStake,
       makeBetChips, updateControlHint, syncBeforePlay, playLockMessage } = window.MangoCasino;
     const SYMBOLS = [
-      { id: "calamansi", glyph: "🍊", plural: "Calamansi", w: 30, pay: 8 },
+      { id: "strawberry", glyph: "🍊", plural: "Strawberries", w: 30, pay: 8 },
       { id: "mango", glyph: "🥭", plural: "Mangoes", w: 25, pay: 12 },
       { id: "grape", glyph: "🍇", plural: "Grapes", w: 20, pay: 20 },
       { id: "bell", glyph: "🔔", plural: "Bells", w: 12, pay: 40 },
       { id: "star", glyph: "⭐", plural: "Stars", w: 8, pay: 100 },
       { id: "seven", glyph: "7️⃣", plural: "Sevens", w: 5, pay: 250 }
     ];
+    const ICON_LABELS = { seven: "Seven", star: "Star", bell: "Bell", grape: "Grapes", mango: "Mango", strawberry: "Strawberry" };
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    SYMBOLS.forEach(function (symbol) {
+      let iconId = "slot-symbol-" + symbol.id;
+      if (!document.getElementById(iconId)) console.warn("Missing slot SVG symbol: " + iconId);
+    });
     const BETS = CHIP_VALUES;
     const totalW = SYMBOLS.reduce(function (a, s) { return a + s.w; }, 0);
     const pick = function () { return pickWeighted(SYMBOLS, totalW); };
@@ -20,6 +26,49 @@
     let spinning = false, spinTimers = [];
     let reelsEl = $("s-reels"), msg = $("s-msg"), spinBtn = $("s-spin"), winPop = $("s-win-pop");
     let reels = [];
+    function makeSymbolIcon(symbol, className) {
+      let icon = document.createElementNS(SVG_NS, "svg");
+      let label = ICON_LABELS[symbol.id];
+      icon.setAttribute("class", "slot-symbol-icon " + (className || ""));
+      icon.setAttribute("viewBox", "0 0 48 48");
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", label);
+      icon.setAttribute("focusable", "false");
+      let title = document.createElementNS(SVG_NS, "title");
+      title.textContent = label;
+      let use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", "#slot-symbol-" + symbol.id);
+      icon.appendChild(title);
+      icon.appendChild(use);
+      return icon;
+    }
+    function makeSymbolGroup(symbol, count, className, iconClass, includeBlank) {
+      let group = document.createElement("span");
+      group.className = className;
+      for (let i = 0; i < count; i++) group.appendChild(makeSymbolIcon(symbol, iconClass));
+      if (includeBlank) {
+        let blank = document.createElement("span");
+        blank.className = "slot-icon-blank";
+        blank.setAttribute("aria-hidden", "true");
+        group.appendChild(blank);
+      }
+      return group;
+    }
+    function glyphsToSymbols(glyphs) {
+      let remaining = glyphs, result = [];
+      while (remaining.length) {
+        let symbol = SYMBOLS.filter(function (candidate) { return remaining.indexOf(candidate.glyph) === 0; })[0];
+        if (!symbol) return [];
+        result.push(symbol);
+        remaining = remaining.slice(symbol.glyph.length);
+      }
+      return result;
+    }
+    function appendGlyphIcons(container, glyphs, className) {
+      glyphsToSymbols(glyphs).forEach(function (symbol) {
+        container.appendChild(makeSymbolIcon(symbol, className));
+      });
+    }
     for (let r = 0; r < 3; r++) {
       let reel = document.createElement("div");
       reel.className = "reel";
@@ -35,7 +84,7 @@
       rl.strip.innerHTML = "";
       rl.syms.forEach(function (symbol) {
         let cell = document.createElement("div");
-        cell.className = "cell"; cell.textContent = symbol.glyph; rl.strip.appendChild(cell);
+        cell.className = "cell"; cell.appendChild(makeSymbolIcon(symbol, "reel-symbol")); rl.strip.appendChild(cell);
       });
       rl.strip.style.transition = "none";
       rl.strip.style.transitionDelay = "0ms";
@@ -55,11 +104,28 @@
     let tb = $("s-paytable").querySelector("tbody");
     SYMBOLS.slice().sort(function (a, b) { return b.pay - a.pay; }).forEach(function (s) {
       let tr = document.createElement("tr");
-      tr.innerHTML = '<th scope="row"><span class="g">' + s.glyph.repeat(3) + '</span> <span class="nm">' + s.plural + '</span></th><td>' + s.pay + '× bet</td>';
+      let heading = document.createElement("th"), name = document.createElement("span"), payout = document.createElement("td"), pill = document.createElement("span");
+      heading.scope = "row";
+      heading.appendChild(makeSymbolGroup(s, 3, "g slot-pay-symbols", "slot-pay-icon", false));
+      name.className = "nm"; name.textContent = s.plural;
+      heading.appendChild(name);
+      pill.className = "slot-payout-pill"; pill.textContent = s.pay + "× bet";
+      payout.appendChild(pill);
+      tr.appendChild(heading); tr.appendChild(payout);
       tb.appendChild(tr);
     });
     let pr = document.createElement("tr");
-    pr.innerHTML = '<th scope="row"><span class="nm">Any two matching on the first two reels</span></th><td>1× bet</td>';
+    let pairHeading = document.createElement("th"), pairName = document.createElement("span"), pairPayout = document.createElement("td"), pairPill = document.createElement("span");
+    pairHeading.scope = "row";
+    pairHeading.setAttribute("aria-label", "Any two matching on the first two reels");
+    pairHeading.appendChild(makeSymbolGroup(SYMBOLS.filter(function (symbol) { return symbol.id === "seven"; })[0], 2,
+      "g slot-pay-symbols slot-pair-symbols", "slot-pair-icon", true));
+    pairName.className = "nm"; pairName.textContent = "Pair · first two reels";
+    pairName.title = "Any two matching on the first two reels";
+    pairHeading.appendChild(pairName);
+    pairPill.className = "slot-payout-pill"; pairPill.textContent = "1× bet";
+    pairPayout.appendChild(pairPill);
+    pr.appendChild(pairHeading); pr.appendChild(pairPayout);
     tb.appendChild(pr);
 
     function renderHist() {
@@ -76,13 +142,13 @@
         let summary = document.createElement("span");
         let details = document.createElement("span");
         let amount = document.createElement("span");
-        symbols.className = "g"; symbols.textContent = h.glyphs;
-        summary.className = "history-round";
-        details.className = "history-detail";
+        symbols.className = "g slot-history-icons"; appendGlyphIcons(symbols, h.glyphs, "slot-history-icon");
+        summary.className = "history-round slot-history-round";
+        details.className = "history-detail slot-history-bet";
         details.textContent = "Bet " + h.bet.toLocaleString();
         summary.appendChild(symbols);
         summary.appendChild(details);
-        amount.className = "history-result d" + (net > 0 ? " up" : net < 0 ? " down" : "");
+        amount.className = "history-result slot-history-result d" + (net > 0 ? " up" : net < 0 ? " down" : "");
         amount.textContent = net > 0 ? "Won +" + net.toLocaleString() :
           net < 0 ? "Lost " + Math.abs(net).toLocaleString() : "Push";
         item.appendChild(summary); item.appendChild(amount); ul.appendChild(item);
@@ -119,7 +185,7 @@
       rl.strip.innerHTML = "";
       sequence.forEach(function (symbol) {
         let cell = document.createElement("div");
-        cell.className = "cell"; cell.textContent = symbol.glyph; rl.strip.appendChild(cell);
+        cell.className = "cell"; cell.appendChild(makeSymbolIcon(symbol, "reel-symbol")); rl.strip.appendChild(cell);
       });
       let rowHeight = rl.el.getBoundingClientRect().height / 3;
       if (rowHeight <= 0) return;
@@ -181,6 +247,12 @@
         $("s-last").textContent = "+" + (win - b).toLocaleString(); $("s-last").classList.add("win-text");
         setMsg(msg, res.text + " +" + (win - b).toLocaleString() + " net credits.", "win");
         reelsEl.classList.add("win");
+        if (final[0].id === final[1].id && final[1].id === final[2].id) {
+          reels.forEach(function (reel) {
+            let winningIcon = reel.strip.children[1] && reel.strip.children[1].querySelector(".slot-symbol-icon");
+            if (winningIcon) winningIcon.classList.add("win-match");
+          });
+        }
         winPop.textContent = "+" + (win - b).toLocaleString();
         winPop.classList.remove("show"); void winPop.offsetWidth; winPop.classList.add("show");
       } else if (win === b) {

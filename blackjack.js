@@ -76,7 +76,8 @@
     function render() {
       bet = getSelection("blackjack", bet);
       updateChips();
-      $("b-betshow").textContent = bet.toLocaleString();
+      $("b-betshow").textContent = (stake || bet).toLocaleString();
+      $("b-bet-note").textContent = stake > bet ? "(doubled)" : "";
       renderHistory();
       if (phase === "bet") setMsg(msg, "Bet " + bet.toLocaleString() + " · press Deal", "");
       fillHand($("b-dealer"), dealer, hideHole);
@@ -84,13 +85,11 @@
       $("b-dtotal").textContent = dealer.length ? (hideHole ? val([dealer[0]]) : val(dealer)) : "";
       $("b-ptotal").textContent = player.length ? val(player) : "";
       let playing = phase === "play";
-      $("b-actions").hidden = !playing;
-      $("b-deal").hidden = playing || phase === "dealer";
       let lockMessage = playLockMessage();
       $("b-deal").disabled = !!lockMessage || (phase !== "bet" && phase !== "done" ? true : !canStake(bet));
       $("b-deal").textContent = phase === "done" ? "DEAL AGAIN" : "DEAL";
-      $("b-hit").disabled = !!lockMessage;
-      $("b-stand").disabled = !!lockMessage;
+      $("b-hit").disabled = !!lockMessage || !playing;
+      $("b-stand").disabled = !!lockMessage || !playing;
       $("b-double").disabled = !!lockMessage || !(playing && player.length === 2 && wallet.credits >= bet);
       updateControlHint($("b-deal"), $("b-disabled"),
         lockMessage || (phase === "bet" || phase === "done" ? (!canStake(bet) ? "Not enough credits for the selected bet." : "") : ""));
@@ -124,7 +123,7 @@
       else if (p > 21) { text = "Bust with " + p + "."; kind = "loss"; outcome = "loss"; }
       else if (d > 21) { back = stake * 2; text = "Dealer busts with " + d + ". You win."; kind = "win"; outcome = "win"; }
       else if (p > d) { back = stake * 2; text = p + " beats " + d + ". You win."; kind = "win"; outcome = "win"; }
-      else if (p === d) { back = stake; text = "Push at " + p + ". Bet returned."; kind = ""; outcome = "push"; }
+      else if (p === d) { back = stake; text = "Push at " + p + ". Bet returned."; kind = "push"; outcome = "push"; }
       else { text = "Dealer wins, " + d + " to " + p + "."; kind = "loss"; outcome = "loss"; }
       let net = back - stake;
       recordGame(outcome, outcome === "loss" ? stake - back : 0);

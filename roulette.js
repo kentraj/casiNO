@@ -254,7 +254,9 @@
       items.forEach(function (n) {
         if (n === 0) green++; else if (colorOf(n) === "r") red++; else black++;
       });
-      $("r-colors").textContent = red + " / " + black + " / " + green;
+      $("r-red-count").textContent = red;
+      $("r-black-count").textContent = black;
+      $("r-green-count").textContent = green;
       $("r-count").textContent = items.length;
     }
     function renderRoundHistory() {
@@ -266,17 +268,14 @@
         list.appendChild(empty);
         return;
       }
-      history.forEach(function (entry) {
+      history.slice(0, 10).forEach(function (entry) {
         let item = document.createElement("li");
-        let summary = document.createElement("span");
-        let result = document.createElement("span");
-        summary.className = "history-detail";
-        summary.textContent = entry.number + " " + entry.color[0].toUpperCase() + entry.color.slice(1) +
-          " · Bet " + entry.bet.toLocaleString();
-        result.className = "history-result d" + (entry.net > 0 ? " up" : entry.net < 0 ? " down" : "");
-        result.textContent = entry.net > 0 ? "Won +" + entry.net.toLocaleString() :
-          entry.net < 0 ? "Lost " + Math.abs(entry.net).toLocaleString() : "Push";
-        item.appendChild(summary); item.appendChild(result); list.appendChild(item);
+        let pill = document.createElement("span");
+        item.className = "roulette-history-item";
+        pill.className = "roulette-number-pill " + (entry.color === "green" ? "z" : entry.color === "red" ? "r" : "b");
+        pill.textContent = entry.number;
+        pill.setAttribute("aria-label", entry.number + " " + entry.color);
+        item.appendChild(pill); list.appendChild(item);
       });
     }
     function doubleBets() {
@@ -306,6 +305,7 @@
       $("r-chip-current").textContent = chip.toLocaleString();
       for (let k in spotEls) {
         let spot = spotEls[k], st = spot.querySelector(".stake"), stack = spot.querySelector(".chip-stack"), a = bets[k] || 0;
+        spot.classList.toggle("has-bet", !!a);
         st.hidden = !a; st.textContent = a || "";
         let individual = placed.filter(function (item) { return item.k === k; }).map(function (item) { return item.a; });
         if (!individual.length && a) individual = [a];
