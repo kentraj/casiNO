@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play slots, blackjack, roulette, and bingo with free credits in Mango Casino. No real money or prizes.">
+  <script>
+    (function () {
+      var theme = "";
+      try { theme = localStorage.getItem("mangoCasinoTheme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    }());
+  </script>
+  <title>Mango Casino - 500 credits</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥭</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript><p class="noscript">Mango Casino needs JavaScript to run its games and save your play credits.</p></noscript>
+  <a class="skip" href="#games">Skip to the games</a>
+
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="#home">Mango <span>Casino</span></a>
+      <div class="nav-tools">
+        <div class="nav-wallet" role="group" aria-label="Credits balance">
+          <div class="nav-wallet-stat"><span>Credits</span><strong id="credits">500</strong></div>
+        </div>
+        <button class="ghost nav-refill" id="refill" type="button" aria-label="Get 500 credits" hidden>Refill +500</button>
+        <details class="header-settings">
+          <summary>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm0-6.4 1.1 2.2a8 8 0 0 1 2 .8l2.4-.7 1.6 2.8-1.6 1.9a8 8 0 0 1 0 2l1.6 1.9-1.6 2.8-2.4-.7a8 8 0 0 1-2 .8L12 20l-1.1-2.2a8 8 0 0 1-2-.8l-2.4.7-1.6-2.8 1.6-1.9a8 8 0 0 1 0-2L4.9 9.1l1.6-2.8 2.4.7a8 8 0 0 1 2-.8L12 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+            <span>Settings</span>
+          </summary>
+          <div class="header-settings-panel">
+          <button class="header-setting-toggle" data-setting-toggle="sound" type="button" aria-label="Sound: On" title="Turn sound off" aria-pressed="true">
+            <svg class="ui-icon sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path class="sound-waves" d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path class="sound-muted" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span data-setting-label>Sound: On</span>
+          </button>
+          <button class="header-setting-toggle" data-setting-toggle="theme" type="button" aria-label="Theme: Dark" title="Switch to light theme" aria-pressed="false">
+            <svg class="ui-icon theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle class="theme-sun" cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path class="theme-sun" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path class="theme-moon" d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span data-setting-label>Theme: Dark</span>
+          </button>
+          <div class="header-settings-divider">
+            <button class="header-setting-reset" id="resetStats" type="button">Reset credits and stats</button>
+          </div>
+        </div>
+        </details>
+      </div>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul class="menu" id="menu">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#games">Games</a></li>
+        <li><a href="#how">How to play</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="hero-text">
+          <p class="eyebrow">Free play-credit game hall</p>
+          <h1>Mango <span>Casino</span></h1>
+          <p class="lede">Four classic table and machine games in one page: slots, blackjack, roulette and bingo. Everything runs on free credits, so there is no real money and nothing to lose.</p>
+          <div class="cta">
+            <a class="btn" href="#games">Play now</a>
+            <a class="btn alt" href="#how">How to play</a>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 320 260" role="img" aria-label="Two playing cards, a mango and a casino chip">
+          <g transform="rotate(-14 90 140)">
+            <rect x="34" y="64" width="104" height="146" rx="10" class="svg-card"/>
+            <text x="48" y="96" class="svg-ink" font-size="26" font-weight="700">A</text>
+            <text x="48" y="122" class="svg-ink" font-size="22">&#9824;</text>
+            <text x="86" y="158" class="svg-ink" font-size="46" text-anchor="middle">&#9824;</text>
+          </g>
+          <g transform="rotate(9 140 140)">
+            <rect x="92" y="52" width="104" height="146" rx="10" class="svg-card"/>
+            <text x="106" y="84" class="svg-red" font-size="26" font-weight="700">K</text>
+            <text x="106" y="110" class="svg-red" font-size="22">&#9829;</text>
+            <text x="144" y="146" class="svg-red" font-size="46" text-anchor="middle">&#9829;</text>
+          </g>
+          <circle cx="226" cy="164" r="74" class="svg-chip"/>
+          <circle cx="226" cy="164" r="60" class="svg-ring"/>
+          <circle cx="226" cy="164" r="38" class="svg-core"/>
+          <text x="226" y="178" class="svg-m" font-size="40" font-weight="800" text-anchor="middle">M</text>
+          <g transform="rotate(-24 70 222)">
+            <ellipse cx="70" cy="222" rx="40" ry="26" class="svg-mango"/>
+            <path d="M92 204 q22 -26 40 -14 q-12 22 -40 14z" class="svg-leaf"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section id="games" class="section alt-bg">
+      <div class="container">
+        <h2 class="sec-title">The games</h2>
+        <p class="sec-sub">Pick a game from the tabs. All four share one pool of credits, and your balance is remembered in this browser.</p>
+        <div class="game-hub">
+            <details class="stats-panel">
+              <summary>Stats</summary>
+              <dl class="stats overview" aria-label="Game statistics">
+                <div class="stat"><dt>Best win</dt><dd id="best">0</dd></div>
+                <div class="stat"><dt>Games</dt><dd id="gamesPlayed">0</dd></div>
+                <div class="stat"><dt>Win rate</dt><dd id="winRate">0%</dd></div>
+                <div class="stat"><dt>Biggest loss</dt><dd id="biggestLoss">0</dd></div>
+              </dl>
+            </details>
+            <div class="game-notices">
+              <p class="break-reminder" id="breakReminder" role="status" aria-live="polite"></p>
+              <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Games">
+              <button class="tab" role="tab" id="tab-slots" data-g="slots" aria-controls="p-slots" type="button">Slots</button>
+              <button class="tab" role="tab" id="tab-blackjack" data-g="blackjack" aria-controls="p-blackjack" type="button">Blackjack</button>
+              <button class="tab" role="tab" id="tab-roulette" data-g="roulette" aria-controls="p-roulette" type="button">Roulette</button>
+              <button class="tab" role="tab" id="tab-bingo" data-g="bingo" aria-controls="p-bingo" type="button">Bingo</button>
+            </div>
+            <p class="muted" id="gameSwitchNotice" role="status" aria-live="polite" hidden></p>
+
+            <!-- SLOTS -->
+            <section id="p-slots" role="tabpanel" aria-labelledby="tab-slots" class="wrap">
+              <div class="machine">
+                <dl class="stats three" style="margin:0">
+                  <div class="stat"><dt>Bet</dt><dd id="s-betshow">5</dd></div>
+                  <div class="stat"><dt>Last win</dt><dd id="s-last">0</dd></div>
+                  <div class="stat"><dt>Spins</dt><dd id="s-count">0</dd></div>
+                </dl>
+                <div class="reels" id="s-reels" role="img" aria-label="Slot reels. Results are announced below."><div class="payline"></div><div class="win-pop" id="s-win-pop" aria-hidden="true"></div></div>
+                <p class="msg" id="s-msg" role="status" aria-live="polite">Pick a bet, then spin.</p>
+                <aside class="first-tip" id="s-tip"><span>Tip: Choose a bet, then press Spin. Three matching symbols pay the table amount; a pair on the first two reels returns your bet.</span><button class="tip-dismiss" type="button" data-dismiss-tip="slots">Got it</button></aside>
+                <div class="bet-bar">
+                  <div class="bets slots-bets" id="s-bets" data-feedback="s-bet-feedback" role="group" aria-label="Slots bet size"></div>
+                  <div class="quick-bets" id="s-quick-bets" role="group" aria-label="Quick bet choices"></div>
+                </div>
+                <p class="bet-feedback" id="s-bet-feedback" aria-live="polite"></p>
+                <p class="control-hint" id="s-disabled" aria-live="polite"></p>
+                <p class="slot-selected-bet" id="s-selected-bet">Selected bet: 5 credits</p>
+                <button class="big" id="s-spin" type="button">SPIN</button>
+              </div>
+              <aside class="game-side-panels">
+                <section class="panel" aria-labelledby="s-pt">
+                  <h3 id="s-pt">Paytable (three in a row on the line)</h3>
+                  <details class="game-help"><summary>Help</summary><p>Choose your stake with a chip or quick bet, then spin. Only a pair on the FIRST TWO reels returns your bet; matching pairs on other reels do not. Three matching symbols on the centre line pay the listed amount. Expected return: about 87.79% of your bet over many spins with the listed symbol weights and payouts.</p></details>
+                  <table class="pay" id="s-paytable"><tbody></tbody></table>
+                </section>
+                <section class="panel" aria-labelledby="s-ht">
+                  <h3 id="s-ht">Slots — last 10 spins</h3>
+                  <ul class="hist" id="s-hist"><li class="empty">No spins yet.</li></ul>
+                </section>
+              </aside>
+            </section>
+
+            <!-- BLACKJACK -->
+            <section id="p-blackjack" role="tabpanel" aria-labelledby="tab-blackjack" class="wrap" hidden>
+              <div class="machine">
+                <div class="felt">
+                  <div class="seat"><h3>Dealer <b id="b-dtotal"></b></h3><div class="hand" id="b-dealer"></div></div>
+                  <div class="seat"><h3>You <b id="b-ptotal"></b></h3><div class="hand" id="b-player"></div></div>
+                </div>
+                <p class="msg" id="b-msg" role="status" aria-live="polite">Pick a bet, then deal.</p>
+                <p class="bet-current">Bet: <strong id="b-betshow">10</strong></p>
+                <aside class="first-tip" id="b-tip"><span>Tip: Deal to start, then Hit, Stand, or Double on your first two cards.</span><button class="tip-dismiss" type="button" data-dismiss-tip="blackjack">Got it</button></aside>
+                <div class="bet-bar">
+                  <div class="bets" id="b-bets" data-feedback="b-bet-feedback" role="group" aria-label="Blackjack bet size"></div>
+                  <div class="quick-bets" id="b-quick-bets" role="group" aria-label="Quick bet choices"></div>
+                </div>
+                <p class="bet-feedback" id="b-bet-feedback" aria-live="polite"></p>
+                <p class="control-hint" id="b-disabled" aria-live="polite"></p>
+                <div class="blackjack-action-area">
+                  <button class="big" id="b-deal" type="button">DEAL</button>
+                  <div class="actions" id="b-actions" hidden>
+                    <button class="ghost" id="b-hit" type="button">Hit</button>
+                    <button class="ghost" id="b-stand" type="button">Stand</button>
+                    <button class="ghost" id="b-double" type="button">Double</button>
+                  </div>
+                </div>
+              </div>
+              <aside class="game-side-panels">
+                <section class="panel" aria-labelledby="b-rt">
+                  <h3 id="b-rt">Rules</h3>
+                  <details class="game-help"><summary>Help</summary><p>Get closer to 21 than the dealer without going over. Hit takes another card, Stand ends your turn, and Double adds an equal stake for exactly one more card. Expected return depends on your Hit, Stand and Double decisions, so there is no single fixed percentage.</p></details>
+                  <ul class="rules">
+                    <li>Get closer to 21 than the dealer without going over.</li>
+                    <li>Blackjack (an ace and a ten-value card) pays 3 to 2.</li>
+                    <li>The dealer draws to 16 and stands on every 17.</li>
+                    <li>Cards are dealt from a shuffled four-deck shoe (208 cards).</li>
+                    <li>The shoe is reshuffled automatically after the cut card is reached.</li>
+                    <li>Double puts down a second bet, gives you one card, then you stand.</li>
+                    <li>A tie returns your bet. A win pays 1 to 1.</li>
+                  </ul>
+                </section>
+                <section class="panel game-history-panel" aria-labelledby="b-history-title">
+                  <h3 id="b-history-title">Blackjack — last 10 hands</h3>
+                  <ul class="hist game-history" id="b-hist"><li class="empty">No hands yet.</li></ul>
+                </section>
+              </aside>
+            </section>
+
+            <!-- ROULETTE -->
+            <section id="p-roulette" role="tabpanel" aria-labelledby="tab-roulette" class="wrap" hidden>
+              <div class="machine roulette-machine">
+                <div class="roulette-layout">
+                  <div class="roulette-wheel-column">
+                    <div class="rhead">
+                      <div class="roulette-wheel">
+                        <svg id="r-wheel" viewBox="0 0 400 400" role="img" aria-labelledby="r-wheel-title r-wheel-desc">
+                          <title id="r-wheel-title">European roulette wheel</title>
+                          <desc id="r-wheel-desc">A single-zero roulette wheel with numbered pockets and a spinning ball.</desc>
+                        </svg>
+                        <div class="wheel-result" id="r-ball">0</div>
+                      </div>
+                      <div class="rhist" id="r-hist" aria-label="Recent numbers"></div>
+                    </div>
+                    <p class="msg r-msg" id="r-msg" role="status" aria-live="polite">Pick a chip, tap the table to bet, then spin.</p>
+                    <aside class="first-tip" id="r-tip"><span>Tip: Select a chip, tap one or more table spots, then press Spin. Bets are independent.</span><button class="tip-dismiss" type="button" data-dismiss-tip="roulette">Got it</button></aside>
+                  </div>
+                  <div class="roulette-bet-column">
+                    <div class="roulette-table">
+                      <div class="spots" id="r-nums" role="group" aria-label="Number bets"></div>
+                      <div class="spots dozens" id="r-dozens" role="group" aria-label="Dozen bets"></div>
+                      <div class="spots out" id="r-out" role="group" aria-label="Outside bets"></div>
+                    </div>
+                    <div class="bet-bar r-bet-bar">
+                      <strong>Chip</strong>
+                      <div class="bets" id="r-chips" data-feedback="r-bet-feedback" role="group" aria-label="Chip value"></div>
+                      <div class="quick-bets" id="r-quick-bets" role="group" aria-label="Quick chip choices"></div>
+                    </div>
+                    <p class="bet-feedback" id="r-bet-feedback" aria-live="polite"></p>
+                    <dl class="stats r-wallet-stats">
+                      <div class="stat"><dt>On the table</dt><dd id="r-total">0</dd></div>
+                    </dl>
+                    <div class="row roulette-actions">
+                      <button class="ghost" id="r-undo" type="button">Undo</button>
+                      <button class="ghost" id="r-clear" type="button">Clear</button>
+                      <button class="ghost" id="r-repeat" type="button">Repeat last</button>
+                      <button class="ghost" id="r-double" type="button">Double bets</button>
+                    </div>
+                    <div class="r-stats">
+                      <div><strong>Red / Black / Green</strong> <span id="r-colors">0 / 0 / 0</span></div>
+                      <div><strong>Last 12</strong> <span id="r-count">0</span></div>
+                    </div>
+                    <section class="panel game-history-panel roulette-history-panel" aria-labelledby="r-history-title">
+                      <h3 id="r-history-title">Roulette — last 10 spins</h3>
+                      <ul class="hist game-history" id="r-round-hist"><li class="empty">No spins yet.</li></ul>
+                    </section>
+                  </div>
+                  <div class="r-spin-controls">
+                  <p class="bet-current">Current chip: <strong id="r-chip-current">5</strong> credits</p>
+                    <p class="r-spin-hint" id="r-spin-hint">Place a bet to spin.</p>
+                    <button class="big" id="r-spin" type="button">SPIN</button>
+                  </div>
+                </div>
+              </div>
+              <section class="panel r-help-panel" aria-label="Roulette help and payouts">
+                <details class="game-help">
+                  <summary>Help</summary>
+                  <h3 id="r-pt">Payouts (single zero wheel, 0 to 36)</h3>
+                  <p>Choose a chip, then place it on any numbers or outside bets. Spin settles all active bets together. A 1:1 payout returns the stake plus an equal amount.</p>
+                  <table class="pay"><tbody>
+                    <tr><th scope="row">A single number</th><td>35 to 1</td></tr>
+                    <tr><th scope="row">A column (12 numbers)</th><td>2 to 1</td></tr>
+                    <tr><th scope="row">A dozen (1st, 2nd or 3rd 12)</th><td>2 to 1</td></tr>
+                    <tr><th scope="row">Red, black, odd, even, 1&ndash;18, 19&ndash;36</th><td>1 to 1</td></tr>
+                    <tr><th scope="row"><span class="nm">Zero loses every bet except a bet on 0</span></th><td></td></tr>
+                  </tbody></table>
+                  <p>Expected return: 97.30% of each chip wagered on this single-zero wheel (before any individual result).</p>
+                </details>
+              </section>
+            </section>
+
+            <!-- BINGO -->
+            <section id="p-bingo" role="tabpanel" aria-labelledby="tab-bingo" class="wrap" hidden>
+              <div class="machine">
+                <dl class="stats three" style="margin:0">
+                  <div class="stat"><dt>Bet</dt><dd id="i-betshow">10</dd></div>
+                  <div class="stat"><dt>Balls called</dt><dd id="i-count">0 / 40</dd></div>
+                  <div class="stat"><dt>Last win</dt><dd id="i-last">0</dd></div>
+                </dl>
+                <div class="bball">
+                  <div class="ball" id="i-ball" aria-hidden="true">B&ndash;</div>
+                  <div class="recent" id="i-recent" aria-label="Recent calls"></div>
+                </div>
+                <div class="bcard" id="i-card" aria-label="Your bingo card"></div>
+                <div class="bingo-patterns">
+                  <strong>Patterns won</strong>
+                  <ul id="i-patterns"><li class="empty">None yet.</li></ul>
+                </div>
+                <p class="msg" id="i-msg" role="status" aria-live="polite">Pick a bet and start. Called numbers mark themselves.</p>
+                <aside class="first-tip" id="i-tip"><span>Tip: Choose a bet, then Start. The free centre counts toward a pattern.</span><button class="tip-dismiss" type="button" data-dismiss-tip="bingo">Got it</button></aside>
+                <details class="bingo-board-wrap">
+                  <summary id="i-board-title">Called numbers board (all 75)</summary>
+                  <div class="called-board" id="i-board" role="group" aria-label="Bingo number board, B 1 to 15, I 16 to 30, N 31 to 45, G 46 to 60, O 61 to 75"></div>
+                </details>
+              </div>
+              <aside class="game-side-panels">
+                <div class="bingo-controls" role="group" aria-label="Bingo controls">
+                  <p class="bet-current">Bet: <strong id="i-bet-current">10</strong> credits</p>
+                  <div class="bet-bar">
+                    <div class="bets" id="i-bets" data-feedback="i-bet-feedback" role="group" aria-label="Bingo bet size"></div>
+                    <div class="quick-bets" id="i-quick-bets" role="group" aria-label="Quick bet choices"></div>
+                  </div>
+                  <p class="bet-feedback" id="i-bet-feedback" aria-live="polite"></p>
+                  <p class="control-hint" id="i-disabled" aria-live="polite"></p>
+                  <button class="big" id="i-go" type="button">START</button>
+                  <div class="row">
+                    <button class="ghost" id="i-shuffle" type="button">Shuffle card</button>
+                    <button class="ghost" id="i-skip" type="button" disabled>Skip to result</button>
+                  </div>
+                  <button class="bingo-help-open" id="i-help-open" type="button">Prizes and rules</button>
+                </div>
+                <section class="panel game-history-panel" aria-labelledby="i-history-title">
+                  <h3 id="i-history-title">Bingo — last 10 rounds</h3>
+                  <ul class="hist game-history" id="i-history"><li class="empty">No rounds yet.</li></ul>
+                </section>
+              </aside>
+              <dialog class="bingo-help-dialog" id="i-help-dialog" aria-labelledby="i-help-title">
+                <div class="bingo-help-content">
+                  <header class="bingo-help-heading">
+                    <h2 id="i-help-title">Prizes and rules</h2>
+                    <button class="ghost" id="i-help-close" type="button">Close</button>
+                  </header>
+                  <section aria-labelledby="i-pt">
+                    <h3 id="i-pt">Prizes (patterns can stack)</h3>
+                    <table class="pay"><tbody>
+                      <tr><th scope="row">Each line by ball 16</th><td>4&times; bet</td></tr>
+                      <tr><th scope="row">Each line by ball 24</th><td>2&times; bet</td></tr>
+                      <tr><th scope="row">Each line by ball 32</th><td>1&times; bet</td></tr>
+                      <tr><th scope="row">Each line by ball 40</th><td>1&times; bet (push)</td></tr>
+                      <tr><th scope="row">Four corners</th><td>1&times; bet</td></tr>
+                      <tr><th scope="row">Postage stamp</th><td>2&times; bet</td></tr>
+                      <tr><th scope="row">X shape</th><td>3&times; bet</td></tr>
+                      <tr><th scope="row">Plus / cross</th><td>2&times; bet</td></tr>
+                      <tr><th scope="row">Mango Basket (centre 3&times;3 square)</th><td>10&times; bet</td></tr>
+                    </tbody></table>
+                  </section>
+                  <section>
+                    <h3>Rules</h3>
+                    <ul class="rules">
+                      <li>Columns have fixed ranges: B 1–15, I 16–30, N 31–45, G 46–60, O 61–75.</li>
+                      <li>The centre cell is free. Balls are drawn from 1–75 without repeats, up to 40 calls.</li>
+                      <li>Mango Basket pays when the centre 3&times;3 square is complete (the free centre plus 8 called numbers).</li>
+                      <li>Starting costs your bet. Shuffling your card before starting is free.</li>
+                      <li>Skip to result reveals the rest of the draw instantly.</li>
+                      <li>Each row, column, diagonal, or bonus pattern pays once when completed. Awards stack.</li>
+                      <li>A 1× line award returns the stake; it is a push, not a win.</li>
+                    </ul>
+                    <p>Expected return: about 97.04% of your bet over many rounds, including all stackable prizes.</p>
+                  </section>
+                </div>
+              </dialog>
+            </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="how" class="section">
+      <div class="container">
+        <h2 class="sec-title">How to play</h2>
+        <p class="sec-sub">A quick guide to each game.</p>
+        <div class="cards">
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">&#127920;</div>
+            <h3>Slots</h3>
+            <p>Choose a bet and press spin. Three matching symbols on the line pay up to 250 times your bet. Two matching on the first two reels give your bet back.</p>
+            <button class="btn alt small" type="button" data-open="slots">Play slots</button>
+          </article>
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">&#9824;</div>
+            <h3>Blackjack</h3>
+            <p>Get closer to 21 than the dealer without going over. Hit for another card, stand to hold, or double your bet for one last card.</p>
+            <button class="btn alt small" type="button" data-open="blackjack">Play blackjack</button>
+          </article>
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">&#9679;</div>
+            <h3>Roulette</h3>
+            <p>Tap the table to place chips on numbers, colours, odd or even, or dozens. Then spin the wheel and see where the ball lands.</p>
+            <button class="btn alt small" type="button" data-open="roulette">Play roulette</button>
+          </article>
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">B&#8211;O</div>
+            <h3>Bingo</h3>
+            <p>You get a five by five card with a free centre. Complete lines or bonus patterns, including the 3&times;3 Mango Basket, within 40 calls; prizes can stack.</p>
+            <button class="btn alt small" type="button" data-open="bingo">Play bingo</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section alt-bg">
+      <div class="container about">
+        <div>
+          <h2 class="sec-title">About this project</h2>
+          <p>Mango Casino is a school project for Web Systems and Technologies 1. It shows how the three core web technologies work together on one website.</p>
+          <p>It is a game hall for play only. Nothing here uses real money, and the credits exist only in your own browser. If gambling with real money ever stops being fun, talk to someone you trust or contact a local support service.</p>
+        </div>
+        <ul class="tech">
+          <li><span class="tag">HTML</span><p>Gives the page its structure: header, navigation, sections, tables, the contact form and the footer.</p></li>
+          <li><span class="tag">CSS</span><p>Handles colours, fonts and layout with custom properties, grid, flexbox and media queries for phones and desktops.</p></li>
+          <li><span class="tag">JS</span><p>Runs the games, saves play state in this browser, opens the mobile menu, highlights the current section and stores contact messages in the local demo inbox.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section">
+      <div class="container contact">
+        <div>
+          <h2 class="sec-title">Contact</h2>
+          <p class="sec-sub">Found a bug or have an idea for another game? Save a note to the local demo inbox below. Messages stay in this browser and are not sent anywhere.</p>
+        </div>
+        <form id="contactForm" novalidate>
+          <div class="field">
+            <label for="cName">Name</label>
+            <input id="cName" name="name" type="text" autocomplete="name">
+            <p class="err" id="err-name" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="cEmail">Email</label>
+            <input id="cEmail" name="email" type="email" autocomplete="email">
+            <p class="err" id="err-email" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="cMsg">Message</label>
+            <textarea id="cMsg" name="message" rows="4"></textarea>
+            <p class="err" id="err-msg" role="alert"></p>
+          </div>
+          <button class="btn" type="submit">Send message</button>
+          <p class="ok" id="formOk" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="container demo-inbox" aria-labelledby="inboxTitle">
+        <h3 class="sec-title" id="inboxTitle">Local demo inbox</h3>
+        <p class="sec-sub">Messages are stored only in this browser, not sent anywhere. Please do not include sensitive information.</p>
+        <p id="inboxStatus" role="status" aria-live="polite"></p>
+        <ol class="demo-inbox-list" id="demoInbox"></ol>
+        <button class="ghost" id="clearInbox" type="button">Clear demo inbox</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Made by Kent, BSIT3B &middot; Web Systems and Technologies 1 &middot; <span id="year"></span></p>
+      <p class="muted">Play credits only. No real money, no prizes.</p>
+    </div>
+  </footer>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-dialog-content">
+      <span class="confirm-dialog-icon" aria-hidden="true">🥭</span>
+      <div>
+        <h2 id="confirm-title">Confirm action</h2>
+        <p id="confirm-message"></p>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button class="ghost" id="confirm-cancel" type="button">Cancel</button>
+        <button class="big confirm-accept" id="confirm-accept" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="roulette-result-toast" id="r-result-toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <div class="roulette-result-card">
+      <span class="roulette-result-number" id="r-result-number" aria-hidden="true"></span>
+      <div>
+        <p class="roulette-result-label">Roulette result</p>
+        <p class="roulette-result-message" id="r-result-message"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load shared state first, then each game and round recovery; classic scripts support file:// use. -->
+  <script src="script.js"></script>
+  <script src="slots.js"></script>
+  <script src="blackjack.js"></script>
+  <script src="roulette.js"></script>
+  <script src="bingo.js"></script>
+  <script src="casino-init.js"></script>
+</body>
+</html>
